@@ -1,14 +1,18 @@
 asgiref==3.11.1
 asttokens==3.0.1
 bcrypt==5.0.0
+charset-normalizer==3.5.3
 colorama==0.4.6
 comm==0.2.3
 debugpy==1.8.20
 decorator==5.2.1
+dj-database-url==3.1.2
 Django==6.0.3
 django-cors-headers==4.9.0
 djangorestframework==3.16.1
+et_xmlfile==2.0.0
 executing==2.2.1
+gunicorn==27.0.1
 ipykernel==7.2.0
 ipython==9.10.0
 ipython_pygments_lexers==1.1.1
@@ -29,6 +33,7 @@ psycopg-binary==3.3.9
 pure_eval==0.2.3
 Pygments==2.19.2
 python-dateutil==2.9.0.post0
+python-dotenv==1.2.4
 pyzmq==27.1.0
 qrcode==8.2
 reportlab==5.1.2
@@ -40,3 +45,4 @@ tornado==6.5.4
 traitlets==5.14.3
 tzdata==2025.3
 wcwidth==0.6.0
+whitenoise==6.12.0
