@@ -1,0 +1,232 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Employee Payslip</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        .payslip {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 35px;
+            background: white;
+            border: 1px solid #ddd;
+        }
+        @media print {
+            .no-print { display: none; }
+        }
+    </style>
+</head>
+
+<body class="bg-light">
+
+<div class="payslip shadow">
+
+    <div class="text-center mb-4">
+        <h2>SMART HR COMPANY</h2>
+        <h4>Employee Salary Payslip</h4>
+        <hr>
+    </div>
+
+    <h5>Employee Information</h5>
+
+    <p><strong>Employee ID:</strong>
+        {{ payroll.employee.employee_id }}</p>
+
+    <p><strong>Name:</strong>
+        {{ payroll.employee.first_name }}
+        {{ payroll.employee.last_name }}</p>
+
+    <p><strong>Designation:</strong>
+        {{ payroll.employee.designation }}</p>
+
+    <p><strong>Department:</strong>
+        {{ payroll.employee.department }}</p>
+
+    <p><strong>Salary Month:</strong>
+        {{ payroll.month }}/{{ payroll.year }}</p>
+
+    <hr>
+
+    <h5>Salary Details</h5>
+
+    <table class="table table-bordered">
+        <tr>
+            <th>Basic Salary</th>
+            <td>₹{{ payroll.basic_salary }}</td>
+        </tr>
+
+        <tr>
+            <th>Allowances</th>
+            <td>₹{{ payroll.allowances }}</td>
+        </tr>
+
+        <tr>
+            <th>Deductions</th>
+            <td>₹{{ payroll.deductions }}</td>
+        </tr>
+
+        <tr class="table-success">
+            <th>Net Salary</th>
+            <td><strong>₹{{ payroll.net_salary }}</strong></td>
+        </tr>
+    </table>
+
+    <p class="text-muted">
+        Generated on: {{ payroll.created_at|date:"d-m-Y" }}
+    </p>
+
+    <div class="text-center mt-4 no-print">
+        <button onclick="window.print()"
+                class="btn btn-primary">
+            Download / Print Payslip
+        </button>
+
+        <a href="{% url 'payroll_list' %}"
+           class="btn btn-secondary">
+            Back
+        </a>
+    </div>
+
+</div>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Employee Payslip</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f1f5f9;
+            padding: 30px;
+        }
+
+        .payslip {
+            max-width: 850px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,.06);
+        }
+
+        .salary-total {
+            background: #ecfdf5;
+            padding: 18px;
+            border-radius: 8px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .payslip {
+                box-shadow: none;
+            }
+
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="payslip">
+
+    <div class="text-center mb-4">
+        <h2>SMART HR MANAGEMENT</h2>
+        <p class="text-muted">Employee Salary Statement</p>
+        <hr>
+    </div>
+
+    <h5>Employee Information</h5>
+
+    <table class="table table-bordered">
+        <tr>
+            <th>Employee ID</th>
+            <td>{{ payroll.employee.employee_id }}</td>
+            <th>Employee Name</th>
+            <td>{{ payroll.employee.first_name }} {{ payroll.employee.last_name }}</td>
+        </tr>
+
+        <tr>
+            <th>Department</th>
+            <td>{{ payroll.employee.department.name }}</td>
+            <th>Designation</th>
+            <td>{{ payroll.employee.designation }}</td>
+        </tr>
+
+        <tr>
+            <th>Salary Month</th>
+            <td>{{ payroll.month }}/{{ payroll.year }}</td>
+            <th>Email</th>
+            <td>{{ payroll.employee.email }}</td>
+        </tr>
+    </table>
+
+    <h5 class="mt-4">Salary Details</h5>
+
+    <table class="table table-bordered">
+        <tr>
+            <th>Description</th>
+            <th class="text-end">Amount (₹)</th>
+        </tr>
+
+        <tr>
+            <td>Basic Salary</td>
+            <td class="text-end">{{ payroll.basic_salary }}</td>
+        </tr>
+
+        <tr>
+            <td>Allowances</td>
+            <td class="text-end">{{ payroll.allowances }}</td>
+        </tr>
+
+        <tr>
+            <td>Deductions</td>
+            <td class="text-end">{{ payroll.deductions }}</td>
+        </tr>
+
+        <tr class="table-light">
+            <th>Net Salary</th>
+            <th class="text-end">₹{{ payroll.net_salary }}</th>
+        </tr>
+    </table>
+
+    <div class="salary-total mt-4 text-center">
+        <h6>Net Salary Payable</h6>
+        <h2 class="text-success">₹{{ payroll.net_salary }}</h2>
+    </div>
+
+    <p class="text-center text-muted mt-4">
+        This is a computer-generated salary statement.
+    </p>
+
+    <div class="text-center mt-4 no-print">
+        <button onclick="window.print()" class="btn btn-primary">
+            Download / Print Payslip
+        </button>
+
+        <a href="{% url 'employee_dashboard' %}"
+           class="btn btn-outline-secondary">
+            Back to Dashboard
+        </a>
+    </div>
+
+</div>
+
+</body>
+</html>
+
+
+</body>
+</html>

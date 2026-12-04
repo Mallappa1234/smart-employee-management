@@ -1,0 +1,382 @@
+
+{% load tz %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6fa;
+            font-family: Arial, sans-serif;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            background: #172554;
+            color: white;
+            padding: 25px 15px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: #dbeafe;
+            text-decoration: none;
+            padding: 12px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+        }
+
+        .sidebar a:hover {
+            background: #1e40af;
+            color: white;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        .stat-card {
+            border: none;
+            border-radius: 14px;
+            padding: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+
+        .section-card {
+            border: none;
+            border-radius: 14px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container-fluid">
+    <div class="row">
+
+        <!-- Sidebar -->
+        <div class="col-md-2 sidebar">
+            <h4 class="mb-4">Smart HR</h4>
+
+            <a href="{% url 'employee_dashboard' %}">Dashboard</a>
+            <a href="{% url 'employee_profile' employee.id %}">My Profile</a>
+            <a href="/attendance/">Attendance</a>
+            <a href="{% url 'apply_leave' %}">Apply Leave</a>
+            <a href="{% url 'employee_leave_history' %}">My Leave History</a>
+            <a href="/payroll/">My Payslips</a>
+            <a href="{% url 'employee_logout' %}">Logout</a>
+        </div>
+
+        <!-- Main Content -->
+        <div class="col-md-10 main-content">
+
+            <div class="mb-4">
+                <h2>Welcome, {{ employee.first_name }}!</h2>
+                <p class="text-muted">Employee Dashboard</p>
+            </div>
+
+            <!-- Employee Details -->
+            <div class="card section-card mb-4">
+                <div class="card-body">
+                    <h5 class="mb-3">My Profile</h5>
+
+                    <div class="row">
+                        <div class="col-md-4 mb-2">
+                            <strong>Employee ID:</strong>
+                            {{ employee.employee_id }}
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <strong>Name:</strong>
+                            {{ employee.first_name }} {{ employee.last_name }}
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <strong>Email:</strong>
+                            {{ employee.email }}
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <strong>Department:</strong>
+                            {{ employee.department.name }}
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <strong>Designation:</strong>
+                            {{ employee.designation }}
+                        </div>
+
+                        <div class="col-md-4 mb-2">
+                            <strong>Status:</strong>
+                            {{ employee.status }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card section-card mb-4">
+                <div class="card-body">
+                    <h5 class="mb-3">Quick Actions</h5>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <a href="{% url 'apply_leave' %}" class="btn btn-primary">
+                            Apply Leave
+                        </a>
+
+                        <a href="{% url 'employee_leave_history' %}" class="btn btn-success">
+                            My Leave History
+                        </a>
+
+                        <a href="/attendance/" class="btn btn-info text-white">
+                            My Attendance
+                        </a>
+
+                        <a href="/payroll/" class="btn btn-secondary">
+                            My Payslips
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6 class="text-muted">Recent Attendance Records</h6>
+                        <h2>{{ attendance_records|length }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6 class="text-muted">Recent Leave Applications</h6>
+                        <h2>{{ leave_records|length }}</h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6 class="text-muted">Available Payslips</h6>
+                        <h2>{{ payroll_records|length }}</h2>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Recent Attendance -->
+            <div class="card section-card mb-4">
+                <div class="card-body">
+                    <h5>Recent Attendance</h5>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Check In</th>
+                                    <th>Check Out</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for record in attendance_records %}
+                                <tr>
+                                    <td>{{ record.date }}</td>
+                                    <td>{{ record.check_in|time:"h:i A"|default:"-" }}</td>
+                                    <td>{{ record.check_out|time:"h:i A"|default:"-" }}</td>
+                                    <td>{{ record.status }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">
+                                        No attendance records found.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Leave History -->
+            <div class="card section-card mb-4">
+                <div class="card-body">
+                    <h5>Recent Leave Applications</h5>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Leave Type</th>
+                                    <th>Start Date</th>
+                                    <th>End Date</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for leave in leave_records %}
+                                <tr>
+                                    <td>{{ leave.get_leave_type_display }}</td>
+                                    <td>{{ leave.start_date }}</td>
+                                    <td>{{ leave.end_date }}</td>
+                                    <td>{{ leave.status }}</td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">
+                                        No leave applications found.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <a href="{% url 'employee_leave_history' %}" class="btn btn-sm btn-success">
+                        View All Leave History
+                    </a>
+                </div>
+            </div>
+
+            <!-- Payroll -->
+            <div class="card section-card mb-4">
+                <div class="card-body">
+                    <h5>Recent Payslips</h5>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Month</th>
+                                    <th>Year</th>
+                                    <th>Net Salary</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for payroll in payroll_records %}
+                                <tr>
+                                    <td>{{ payroll.month }}</td>
+                                    <td>{{ payroll.year }}</td>
+                                    <td>₹{{ payroll.net_salary }}</td>
+                                    <td>
+                                        <a href="{% url 'payslip' payroll.id %}"
+                                           class="btn btn-sm btn-primary">
+                                            View Payslip
+                                        </a>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="4" class="text-center">
+                                        No payslips found.
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Today's Attendance -->
+            <div class="card section-card mb-4">
+                <div class="card-body">
+                    <h5>Today's Attendance</h5>
+
+                    {% if today_attendance and today_attendance.check_in %}
+                        <p class="text-success">
+                            Checked in:
+                            {{ today_attendance.check_in|time:"h:i A" }}
+                        </p>
+                    {% else %}
+                        <p class="text-muted">
+                            You haven't checked in yet.
+                        </p>
+                    {% endif %}
+
+                    {% if today_attendance and today_attendance.check_out %}
+                        <p class="text-primary">
+                            Checked out:
+                            {{ today_attendance.check_out|time:"h:i A" }}
+                        </p>
+                    {% endif %}
+
+                    <div class="d-flex gap-2">
+
+                        {% if not today_attendance or not today_attendance.check_in %}
+                            <form method="POST" action="{% url 'employee_check_in' %}">
+                                {% csrf_token %}
+                                <button class="btn btn-success" type="submit">
+                                    Check In
+                                </button>
+                            </form>
+
+                        {% elif not today_attendance.check_out %}
+                            <form method="POST" action="{% url 'employee_check_out' %}">
+                                {% csrf_token %}
+                                <button class="btn btn-danger" type="submit">
+                                    Check Out
+                                </button>
+                            </form>
+
+                        {% else %}
+                            <button class="btn btn-secondary" disabled>
+                                Attendance Completed
+                            </button>
+                        {% endif %}
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- Monthly Attendance Statistics -->
+            <div class="row g-3 mb-4">
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6 class="text-muted">Present This Month</h6>
+                        <h2 class="text-success">
+                            {{ attendance_counts.Present }}
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6 class="text-muted">Absent This Month</h6>
+                        <h2 class="text-danger">
+                            {{ attendance_counts.Absent }}
+                        </h2>
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <div class="card stat-card">
+                        <h6 class="text-muted">Half Days This Month</h6>
+                        <h2 class="text-warning">
+                            {{ attendance_counts.Half_Day }}
+                        </h2>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
