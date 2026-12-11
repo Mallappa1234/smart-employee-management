@@ -20,7 +20,11 @@ def employee_login(request):
         user = authenticate(
             request,
             username=username,
-            password=password
+            password=password,
+                    from django.db import connection
+print("LOGIN DATABASE:", connection.vendor)
+print("LOGIN USER EXISTS:", User.objects.filter(username=username).exists())
+print("LOGIN AUTHENTICATION:", user is not None)
         )
 
         if user is not None:
