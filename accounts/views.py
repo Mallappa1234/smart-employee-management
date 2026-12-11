@@ -10,6 +10,8 @@ from attendance.models import Attendance
 from leaves.models import Leave
 from payroll.models import Payroll
 from .decorators import role_required
+from django.db import connection
+from django.contrib.auth.models import User
 
 
 def employee_login(request):
@@ -20,12 +22,12 @@ def employee_login(request):
         user = authenticate(
             request,
             username=username,
-            password=password,
-                    from django.db import connection
-print("LOGIN DATABASE:", connection.vendor)
-print("LOGIN USER EXISTS:", User.objects.filter(username=username).exists())
-print("LOGIN AUTHENTICATION:", user is not None)
+            password=password
         )
+
+        print("LOGIN DATABASE:", connection.vendor)
+        print("LOGIN USER EXISTS:", User.objects.filter(username=username).exists())
+        print("LOGIN AUTHENTICATION:", user is not None)
 
         if user is not None:
             if hasattr(user, 'employeeaccount'):
